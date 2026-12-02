@@ -535,6 +535,7 @@
           <h2 class="story-slide__headline">El Amor</h2>
           <p class="story-slide__sub">Contrastes de azul eléctrico y rojo íntimo entre la arquitectura nocturna y el gesto cercano.</p>
           <div class="hero-cta-row">
+            <button type="button" class="btn-ghost" data-video-src="assets/cortos/el-amor/el_amor.mp4" data-video-poster="assets/cortos/el-amor/el_amor_02.jpg">Ver corto ▶</button>
             <a href="#film-amor" class="btn-ghost">Ver capturas extraídas ↓</a>
           </div>
         </div>
@@ -666,6 +667,7 @@
               Pieza breve de atmósfera nocturna construida a partir de contrastes cromáticos intensos (azul y rojo) y planos cerrados sobre manos, rostros y recorridos urbanos.
             </p>
             <div class="film-meta__actions">
+              <button type="button" class="btn-ghost" data-video-src="assets/cortos/el-amor/el_amor.mp4" data-video-poster="assets/cortos/el-amor/el_amor_02.jpg">Ver corto ▶</button>
               <button type="button" class="btn-ghost" data-lb-group="amor" data-lb-idx="0">Ver 8 capturas extraídas</button>
             </div>
           </div>
@@ -806,6 +808,15 @@
       <button type="button" class="lightbox__nav-btn" id="lightboxPrev">← Anterior</button>
       <span id="lightboxCounter">1 / 1</span>
       <button type="button" class="lightbox__nav-btn" id="lightboxNext">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- VIDEO MODAL -->
+  <div id="videoModal" class="lightbox" aria-hidden="true" role="dialog" aria-label="Reproductor">
+    <button type="button" class="lightbox__close" id="videoModalClose">CERRAR</button>
+    <div style="width:min(92vw,1060px);aspect-ratio:16/9;background:#000;position:relative;">
+      <iframe id="videoFrame" style="display:none;width:100%;height:100%;border:0;" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      <video id="localVideoPlayer" controls playsinline preload="metadata" style="display:none;width:100%;height:100%;object-fit:contain;background:#000;"></video>
     </div>
   </div>
 
@@ -1094,6 +1105,56 @@
         else if (e.key === "ArrowLeft" || e.key === "ArrowUp") renderLightbox(currentIndex - 1);
       });
 
+      /* 8B. REPRODUCTOR MODAL DE VIDEO LOCAL */
+      const videoModal = document.getElementById("videoModal");
+      const videoModalClose = document.getElementById("videoModalClose");
+      const videoFrame = document.getElementById("videoFrame");
+      const localVideo = document.getElementById("localVideoPlayer");
+
+      const closeVideoModal = () => {
+        if (!videoModal) return;
+        videoModal.classList.remove("is-open");
+        videoModal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        if (localVideo) {
+          localVideo.pause();
+          localVideo.removeAttribute("src");
+          localVideo.load();
+          localVideo.style.display = "none";
+        }
+        if (videoFrame) {
+          videoFrame.src = "";
+          videoFrame.style.display = "none";
+        }
+      };
+
+      document.querySelectorAll("[data-video-src]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const src = btn.dataset.videoSrc;
+          const poster = btn.dataset.videoPoster || "";
+          if (!videoModal || !localVideo || !src) return;
+          if (videoFrame) {
+            videoFrame.src = "";
+            videoFrame.style.display = "none";
+          }
+          localVideo.poster = poster;
+          localVideo.src = src;
+          localVideo.style.display = "block";
+          videoModal.classList.add("is-open");
+          videoModal.setAttribute("aria-hidden", "false");
+          document.body.style.overflow = "hidden";
+          localVideo.play().catch(() => {});
+        });
+      });
+
+      videoModalClose?.addEventListener("click", closeVideoModal);
+      videoModal?.addEventListener("click", (e) => {
+        if (e.target === videoModal) closeVideoModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && videoModal?.classList.contains("is-open")) closeVideoModal();
+      });
+
       /* 9. FORMULARIO */
       const form = document.getElementById("contactForm");
       const status = document.getElementById("formStatus");
@@ -1105,12 +1166,5 @@
       });
     })();
   </script>
-  <!-- VIDEO MODAL (YOUTUBE) -->
-  <div id="videoModal" class="lightbox" aria-hidden="true" role="dialog" aria-label="Reproductor">
-    <button type="button" class="lightbox__close" id="videoModalClose">CERRAR</button>
-    <div style="width:min(92vw,1060px);aspect-ratio:16/9;background:#000;">
-      <iframe id="videoFrame" style="width:100%;height:100%;border:0;" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-    </div>
-  </div>
 </body>
 </html>
